@@ -1,205 +1,286 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FalconShield Case: Team Strategy (4-Person Optimized)</title>
-    <style>
+	<head>
+		    <meta charset="UTF-8">
+		        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+			    <title>FalconShield Case: Team Strategy & Workflow</title>
+			        <style>
         :root {
-            --primary: #2c3e50;
-            --secondary: #34495e;
-            --accent: #3498db;
-            --light: #ecf0f1;
-            --highlight: #f1c40f;
-        }
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 20px; background-color: #f8f9fa; color: var(--primary); }
-        header { text-align: center; margin-bottom: 30px; padding: 20px; background: white; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
-        h1 { margin: 0 0 10px 0; color: var(--primary); }
-        .strategy-note { color: #666; font-size: 1.1em; }
-        
-        .container { display: flex; flex-direction: column; gap: 20px; max-width: 1200px; margin: 0 auto; }
-        .controls { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-        .member-btn { flex: 1; padding: 15px; font-size: 16px; font-weight: bold; border: none; border-radius: 6px; background-color: var(--secondary); color: white; cursor: pointer; transition: all 0.3s; }
-        .member-btn:hover { background-color: var(--accent); }
-        .member-btn.active { background-color: var(--accent); transform: scale(1.05); box-shadow: 0 4px 8px rgba(0,0,0,0.2); }
+		            --primary: #2c3e50;
+			                --secondary: #34495e;
+					            --accent: #3498db;
+						                --light: #ecf0f1;
+								            --highlight: #f1c40f;
+									            }
+	        body {
+			            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+				                margin: 0;
+						            padding: 20px;
+							                background-color: #f8f9fa;
+									            color: var(--primary);
+										            }
+		        header {
+				            text-align: center;
+					                margin-bottom: 30px;
+							            padding: 20px;
+								                background: white;
+										            border-radius: 8px;
+											                box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+													        }
+			        h1 { margin: 0 0 10px 0; color: var(--primary); }
+				        .strategy-note { color: #666; font-size: 1.1em; }
+					        
+					        .container {
+							            display: flex;
+								                flex-direction: column;
+										            gap: 20px;
+											                max-width: 1200px;
+													            margin: 0 auto;
+														            }
 
-        .gantt-board { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
-        .gantt-header { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 1fr; font-weight: bold; border-bottom: 2px solid #ccc; padding-bottom: 10px; margin-bottom: 10px; text-align: center; }
-        .gantt-header > div:first-child { text-align: left; }
-        
-        .gantt-row { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 1fr; align-items: center; padding: 15px 0; border-bottom: 1px solid #eee; transition: opacity 0.4s ease, background-color 0.4s ease; }
-        .gantt-row.dimmed { opacity: 0.25; filter: grayscale(100%); }
-        .gantt-row.highlighted { background-color: #e8f4fd; border-left: 4px solid var(--accent); padding-left: 10px; }
-        
-        .task-name { font-weight: bold; }
-        .bar-container { grid-column: 2 / span 4; position: relative; height: 20px; background: #f0f0f0; border-radius: 10px; overflow: hidden; }
-        .bar { height: 100%; border-radius: 10px; }
-        
-        .bar-m1 { background: #3498db; width: 100%; } 
-        .bar-m2 { background: #e74c3c; width: 50%; }  
-        .bar-m3 { background: #2ecc71; width: 75%; margin-left: 25%; } 
-        .bar-m4 { background: #9b59b6; width: 100%; } 
-        .bar-m5 { background: #f1c40f; width: 100%; }
+						        /* Controls / Member Buttons */
+						        .controls {
+								            display: flex;
+									                justify-content: space-between;
+											            gap: 10px;
+												                flex-wrap: wrap;
+														        }
+							        .member-btn {
+									            flex: 1;
+										                padding: 15px;
+												            font-size: 16px;
+													                font-weight: bold;
+															            border: none;
+																                border-radius: 6px;
+																		            background-color: var(--secondary);
+																			                color: white;
+																					            cursor: pointer;
+																						                transition: all 0.3s;
+																								        }
+								        .member-btn:hover { background-color: var(--accent); }
+									        .member-btn.active { background-color: var(--accent); transform: scale(1.05); box-shadow: 0 4px 8px rgba(0,0,0,0.2); }
 
-        .details-card { background: white; padding: 25px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); min-height: 200px; border-top: 5px solid var(--accent); }
-        .details-card h2 { margin-top: 0; color: var(--accent); }
-        .split-details { display: flex; gap: 20px; }
-        .split-col { flex: 1; background: #f8f9fa; padding: 15px; border-radius: 6px; }
-        .split-col h3 { margin-top: 0; font-size: 1.1em; color: var(--secondary); border-bottom: 2px solid #ddd; padding-bottom: 5px;}
-        ul { padding-left: 20px; }
-        li { margin-bottom: 8px; line-height: 1.4; }
-    </style>
-</head>
-<body>
+										        /* Interactive Gantt Chart */
+										        .gantt-board {
+												            background: white;
+													                padding: 20px;
+															            border-radius: 8px;
+																                box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+																		        }
+											        .gantt-header {
+													            display: grid;
+														                grid-template-columns: 2fr 1fr 1fr 1fr 1fr;
+																            font-weight: bold;
+																	                border-bottom: 2px solid #ccc;
+																			            padding-bottom: 10px;
+																				                margin-bottom: 10px;
+																						            text-align: center;
+																							            }
+												        .gantt-header > div:first-child { text-align: left; }
+													        
+													        .gantt-row {
+															            display: grid;
+																                grid-template-columns: 2fr 1fr 1fr 1fr 1fr;
+																		            align-items: center;
+																			                padding: 15px 0;
+																					            border-bottom: 1px solid #eee;
+																						                transition: opacity 0.4s ease, background-color 0.4s ease;
+																								        }
+														        .gantt-row.dimmed { opacity: 0.25; filter: grayscale(100%); }
+															        .gantt-row.highlighted { background-color: #e8f4fd; border-left: 4px solid var(--accent); padding-left: 10px; }
+																        
+																        .task-name { font-weight: bold; }
+																	        .bar-container { grid-column: 2 / span 4; position: relative; height: 20px; background: #f0f0f0; border-radius: 10px; overflow: hidden; }
+																		        .bar { height: 100%; border-radius: 10px; }
+																			        
+																			        /* Bar Colors */
+																			        .bar-m1 { background: #3498db; width: 100%; } /* Month 1-18 */
+																				        .bar-m2 { background: #e74c3c; width: 50%; }  /* Month 1-9 */
+																					        .bar-m3 { background: #2ecc71; width: 75%; margin-left: 25%; } /* Month 3-18 */
+																						        .bar-m4 { background: #9b59b6; width: 50%; margin-left: 50%; } /* Month 9-18 */
+																							        .bar-m5 { background: #f1c40f; width: 100%; } /* Month 1-18 */
 
-<header>
-    <h1>FalconShield Case: Strategy & Workflow (4-Person Optimized)</h1>
-    <div class="strategy-note"><strong>Presentation Strategy: "One Gantt, Four Views"</strong><br> We will show the same 18-month Gantt chart layout. As each member speaks, we will highlight their specific workstream. Zero dependencies: everyone can work independently!</div>
-</header>
+																								        /* Task Details Card */
+																								        .details-card {
+																										            background: white;
+																											                padding: 25px;
+																													            border-radius: 8px;
+																														                box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+																																            min-height: 200px;
+																																	                border-top: 5px solid var(--accent);
+																																			        }
+																									        .details-card h2 { margin-top: 0; color: var(--accent); }
+																										        .split-details { display: flex; gap: 20px; }
+																											        .split-col { flex: 1; background: #f8f9fa; padding: 15px; border-radius: 6px; }
+																												        .split-col h3 { margin-top: 0; font-size: 1.1em; color: var(--secondary); border-bottom: 2px solid #ddd; padding-bottom: 5px;}
+																													        ul { padding-left: 20px; }
+																														        li { margin-bottom: 8px; line-height: 1.4; }
 
-<div class="container">
-    <div class="controls" id="btn-container">
-        <button class="member-btn active" onclick="selectMember(1, this)">Member 1: Intro & Framework</button>
-        <button class="member-btn" onclick="selectMember(2, this)">Member 2: Tech, Timeline & ROI</button>
-        <button class="member-btn" onclick="selectMember(3, this)">Member 3: Culture & Audits</button>
-        <button class="member-btn" onclick="selectMember(4, this)">Member 4: Value Chain & Risk</button>
-    </div>
+																															    </style>
+	</head>
+	<body>
 
-    <div class="gantt-board" id="gantt-board">
-        <div class="gantt-header">
-            <div>Workstream / Task</div>
-            <div>0-3 Months</div>
-            <div>3-6 Months</div>
-            <div>6-9 Months</div>
-            <div>9-18 Months</div>
-        </div>
-        
-        <div class="gantt-row track-1 highlighted">
-            <div class="task-name">Project Sponsorship & Governance Frameworks</div>
-            <div class="bar-container"><div class="bar bar-m1"></div></div>
-        </div>
-        
-        <div class="gantt-row track-2 dimmed">
-            <div class="task-name">Architecture Review & SDLC Overhaul</div>
-            <div class="bar-container"><div class="bar bar-m2"></div></div>
-        </div>
-        
-        <div class="gantt-row track-3 dimmed">
-            <div class="task-name">Org Architecture, Audits & SETA Training</div>
-            <div class="bar-container"><div class="bar bar-m3"></div></div>
-        </div>
-        
-        <div class="gantt-row track-4 dimmed">
-            <div class="task-name">Value Chain Inclusion & Comms Plan</div>
-            <div class="bar-container"><div class="bar bar-m4"></div></div>
-        </div>
+		<header>
+			    <h1>FalconShield Case: Strategy & Workflow</h1>
+			        <div class="strategy-note"><strong>Presentation Strategy: "One Gantt, Five Views"</strong><br> We will show the same 18-month Gantt chart layout for the whole video. As each member speaks, we will use color highlights to emphasize their specific workstream while dimming the rest. No reading slides directly!</div>
+		</header>
 
-        <div class="gantt-row track-5 dimmed">
-            <div class="task-name">Program Measurement, ROI & Risk ($)</div>
-            <div class="bar-container"><div class="bar bar-m5"></div></div>
-        </div>
-    </div>
+		<div class="container">
+			    <div class="controls" id="btn-container">
+				            <button class="member-btn active" onclick="selectMember(1, this)">Member 1: Overview & Framework</button>
+					            <button class="member-btn" onclick="selectMember(2, this)">Member 2: Tech & Architecture</button>
+						            <button class="member-btn" onclick="selectMember(3, this)">Member 3: Culture & Audit</button>
+							            <button class="member-btn" onclick="selectMember(4, this)">Member 4: Value Chain & Comms</button>
+								            <button class="member-btn" onclick="selectMember(5, this)">Member 5: Master Planner / ROI</button>
+									        </div>
 
-    <div class="details-card">
-        <h2 id="detail-title">Member 1: The Integration Lead</h2>
-        <div class="split-details">
-            <div class="split-col">
-                <h3>Part 1: Written Document</h3>
-                <ul id="doc-tasks">
-                    <li>Create Cover Page (Case info, ASURITE IDs, Video Link).</li>
-                    <li>Write <strong>Section 1</strong>: Summary of FalconShield's outage, definition of problems.</li>
-                </ul>
-            </div>
-            <div class="split-col">
-                <h3>Part 2: Video Presentation (2.5 mins or less)</h3>
-                <ul id="video-tasks">
-                    <li><strong>Intro:</strong> Introduce team and case.</li>
-                </ul>
-            </div>
-        </div>
-    </div>
-</div>
+										    <div class="gantt-board" id="gantt-board">
+											            <div class="gantt-header">
+													                <div>Workstream / Task</div>
+															            <div>0-3 Months</div>
+																                <div>3-6 Months</div>
+																		            <div>6-9 Months</div>
+																			                <div>9-18 Months</div>
+																					        </div>
+																						        
+																						        <div class="gantt-row row-m1 highlighted">
+																								            <div class="task-name">Project Sponsorship & Governance Frameworks</div>
+																									                <div class="bar-container"><div class="bar bar-m1"></div></div>
+																											        </div>
+																												        
+																												        <div class="gantt-row row-m2 dimmed">
+																														            <div class="task-name">Architecture & SDLC Review</div>
+																															                <div class="bar-container"><div class="bar bar-m2"></div></div>
+																																	        </div>
+																																		        
+																																		        <div class="gantt-row row-m3 dimmed">
+																																				            <div class="task-name">Org Architecture, Audits & SETA Training</div>
+																																					                <div class="bar-container"><div class="bar bar-m3"></div></div>
+																																							        </div>
+																																								        
+																																								        <div class="gantt-row row-m4 dimmed">
+																																										            <div class="task-name">Value Chain Inclusion & Comms Plan</div>
+																																											                <div class="bar-container"><div class="bar bar-m4"></div></div>
+																																													        </div>
+																																														        
+																																														        <div class="gantt-row row-m5 dimmed">
+																																																            <div class="task-name">Program Measurement, ROI & Risk ($)</div>
+																																																	                <div class="bar-container"><div class="bar bar-m5"></div></div>
+																																																			        </div>
+																																																				    </div>
 
-<script>
-    const memberData = {
-        1: {
-            title: "Member 1: The Integration Lead (Intro & Framework)",
-            tracks: ['.track-1'],
-            doc: [
-                "Create Cover Page (Case info, ASURITE IDs, Video Link).",
-                "Write <strong>Section 1</strong>: Summary of FalconShield's outage, definition of problems.",
-            ],
-            vid: [
-                "<strong>Intro:</strong> Introduce team and case.",
-            ]
-        },
-        2: {
-            title: "Member 2: The Tech & Timeline Master (Tech + ROI)",
-            tracks: ['.track-2', '.track-5'], // Highlights BOTH Tech and ROI tracks
-            doc: [
-                "Write <strong>Section 2</strong>: Analyze governance failures (prioritized speed, lack of testing). Provide technical recommendations.",
-                "Write <strong>Section 3 (Q5)</strong>: Top 5 priorities. <em>(Zero dependency: you base this directly on your own technical roadmap!)</em>"
-            ],
-            vid: [
-                "Discuss the 'Architecture review to include SDLC/Deployment process' to fix the root cause.",
-                "Transition into the Gantt chart's overall financial/risk flow: explain the ROI, funding ($), Q, T, and Risk (L, RvR) metrics."
-            ]
-        },
-        3: {
-            title: "Member 3: The Governance Lead (Culture & Audits)",
-            tracks: ['.track-3'],
-            doc: [
-                "Write <strong>Section 3 (Q1 & Q2)</strong>.",
-                "Formulate questions for management regarding testing failures and support response times.",
-                "Address concerns about existing culture (speed vs. safety) and organizational conflicts."
-            ],
-            vid: [
-                "Discuss 'Organizational Architecture review' and 'Internal/external audit reviews'.",
-                "Explain the rollout of 'Training (SETA)' to fix the internal culture and prevent future human-error oversights."
-            ]
-        },
-        4: {
-            title: "Member 4: The Risk Manager (Value Chain & Comms)",
-            tracks: ['.track-4'],
-            doc: [
-                "Write <strong>Section 3 (Q3 & Q4)</strong>.",
-                "Assess project positioning and highlight the risks of relying on a single vendor for mission-critical security.",
-                "State your initial position on the project and the required info needed to proceed."
-            ],
-            vid: [
-                "Discuss 'Client/partner (Value Chain) inclusion in audit and program'.",
-                "Explain the new 'Communications Plan' to restore customer trust after this massive global outage."
-            ]
-        }
-    };
+																																																				        <div class="details-card">
+																																																						        <h2 id="detail-title">Member 1: The Integration Lead</h2>
+																																																							        <div class="split-details">
+																																																									            <div class="split-col">
+																																																											                    <h3>Part 1: Written Document</h3>
+																																																													                    <ul id="doc-tasks">
+																																																																			                    <li>Write <strong>Section 1</strong>: Summary of FalconShield's outage, definition of problems (malformed config file, global push without deferral).</li>
+																																																																					                    </ul>
+																																																																							                </div>
+																																																																									            <div class="split-col">
+																																																																											                    <h3>Part 2: Video Presentation (Highlight Slide 1)</h3>
+																																																																													                    <ul id="video-tasks">
+																																																																																                        <li><strong>Video Intro (~2 mins):</strong> Introduce team and the case.</li>
+																																																																																			                    <li>Explain the "Maturity/capability Frameworks" FalconShield should aspire to, factoring in Jurisdiction and Industry restrictions.</li>
+																																																																																					                    </ul>
+																																																																																							                </div>
+																																																																																									        </div>
+																																																																																										    </div>
+		</div>
 
-    function selectMember(id, btnElement) {
-        document.querySelectorAll('.member-btn').forEach(btn => btn.classList.remove('active'));
-        btnElement.classList.add('active');
+		<script>
+			    const memberData = {
+				            1: {
+						                title: "Member 1: The Integration Lead (Overview & Frameworks)",
+						                doc: [
+									                "Create Cover Page (Case info, ASURITE IDs, Video Link).",
+									                "Write <strong>Section 1</strong>: Summary of FalconShield's outage, definition of problems (malformed config file, global push without deferral)."
+									            ],
+						                vid: [
+									                "<strong>Video Intro (~2 mins):</strong> Introduce team and the 'Project Sponsorship and reporting' structure.",
+									                "Explain the 'Maturity/capability Frameworks' FalconShield should aspire to, factoring in Jurisdiction and Industry restrictions."
+									            ]
+						            },
+				            2: {
+						                title: "Member 2: The Systems Analyst (Tech & Architecture)",
+						                doc: [
+									                "Write <strong>Section 2</strong>: Analyze governance failures (prioritized speed, lacked production replica testing, untested rollbacks).",
+									                "Provide high-level recommendations for technical action."
+									            ],
+						                vid: [
+									                "<strong>Video Section (~2 mins):</strong>",
+									                "Discuss the 'Architecture review to include Software Development Life Cycle/Deployment process'.",
+									                "Explain how this early-stage technical overhaul mitigates the root cause."
+									            ]
+						            },
+				            3: {
+						                title: "Member 3: The Interrogator (Culture & Audit)",
+						                doc: [
+									                "Write <strong>Section 3 (Q1 & Q2)</strong>.",
+									                "Formulate questions for management regarding testing failures and support response times.",
+									                "Address concerns about existing culture (speed vs. safety) and organizational architecture."
+									            ],
+						                vid: [
+									                "<strong>Video Section (~2 mins):</strong>",
+									                "Discuss 'Organizational Architecture review' and 'Internal/external audit reviews'.",
+									                "Explain the rollout of 'Training (SETA)' to fix the internal culture."
+									            ]
+						            },
+				            4: {
+						                title: "Member 4: The Risk Manager (Value Chain & Comms)",
+						                doc: [
+									                "Write <strong>Section 3 (Q3 & Q4)</strong>.",
+									                "Assess project positioning and highlight the risks of single-vendor reliance.",
+									                "State initial position on the project and required additional info to proceed."
+									            ],
+						                vid: [
+									                "<strong>Video Section (~2 mins):</strong>",
+									                "Discuss 'Client/partner (Value Chain) inclusion in audit and program'.",
+									                "Explain the new 'Communications Plan' to restore trust after the PR disaster."
+									            ]
+						            },
+				            5: {
+						                title: "Member 5: The Master Planner (Timeline & ROI)",
+						                doc: [
+									                "Write <strong>Section 3 (Q5)</strong>: Top 5 priorities in sequence (BLUF format).",
+									                "Compile everyone's sections, ensure formatting is clean, and add Appendices (Section 4) if needed."
+									            ],
+						                vid: [
+									                "<strong>Video Conclusion (~2 mins):</strong>",
+									                "Summarize 'Program measurements and reporting'.",
+									                "Explain the Gantt chart's overall financial/risk flow: ROI, funding recommendations ($), and Risk Management (L, RvR) across the 18 months."
+									            ]
+						            }
+				        };
 
-        // Dim all tracks first
-        document.querySelectorAll('.gantt-row').forEach(row => {
-            row.classList.remove('highlighted');
-            row.classList.add('dimmed');
-        });
+			        function selectMember(id, btnElement) {
+					        // Update Buttons
+					        document.querySelectorAll('.member-btn').forEach(btn => btn.classList.remove('active'));
+					        btnElement.classList.add('active');
 
-        // Highlight only the specific tracks for this member
-        memberData[id].tracks.forEach(trackClass => {
-            document.querySelector(trackClass).classList.remove('dimmed');
-            document.querySelector(trackClass).classList.add('highlighted');
-        });
+					        // Update Gantt Chart Highlights
+					        document.querySelectorAll('.gantt-row').forEach((row, index) => {
+							            row.classList.remove('highlighted');
+							            row.classList.add('dimmed');
+							            if (index + 1 === id) {
+									                    row.classList.remove('dimmed');
+									                    row.classList.add('highlighted');
+									                }
+							        });
 
-        // Update Text
-        document.getElementById('detail-title').innerText = memberData[id].title;
-        
-        let docHtml = "";
-        memberData[id].doc.forEach(task => docHtml += `<li>${task}</li>`);
-        document.getElementById('doc-tasks').innerHTML = docHtml;
+					        // Update Details Card
+					        document.getElementById('detail-title').innerText = memberData[id].title;
+					        
+					        let docHtml = "";
+					        memberData[id].doc.forEach(task => docHtml += `<li>${task}</li>`);
+					        document.getElementById('doc-tasks').innerHTML = docHtml;
 
-        let vidHtml = "";
-        memberData[id].vid.forEach(task => vidHtml += `<li>${task}</li>`);
-        document.getElementById('video-tasks').innerHTML = vidHtml;
-    }
-</script>
-</body>
+					        let vidHtml = "";
+					        memberData[id].vid.forEach(task => vidHtml += `<li>${task}</li>`);
+					        document.getElementById('video-tasks').innerHTML = vidHtml;
+					    }
+		</script>
+
+	</body>
 </html>
